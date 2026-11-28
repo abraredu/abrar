@@ -437,16 +437,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const counterRef = doc(db, 'counters', 'students');
         const newId = await runTransaction(db, async (transaction) => {
-          const counterDoc = await transaction.get(counterRef);
-          let newCount = 1;
-          if (counterDoc.exists()) {
-            const data = counterDoc.data();
-            newCount = (data[prefix] || 0) + 1;
-            transaction.update(counterRef, { [prefix]: newCount });
-          } else {
-            transaction.set(counterRef, { [prefix]: newCount });
+          let formattedId = String(row.studentId || '').trim().toUpperCase();
+          if (!formattedId) {
+            const counterDoc = await transaction.get(counterRef);
+            let newCount = 1;
+            if (counterDoc.exists()) {
+              const data = counterDoc.data();
+              newCount = (data[prefix] || 0) + 1;
+              transaction.update(counterRef, { [prefix]: newCount });
+            } else {
+              transaction.set(counterRef, { [prefix]: newCount });
+            }
+            formattedId = `${prefix}${newCount.toString().padStart(3, '0')}`;
           }
-          const formattedId = `${prefix}${newCount.toString().padStart(3, '0')}`;
           const studentRef  = doc(collection(db, 'students'));
           const studentData = {
             studentId:        formattedId,

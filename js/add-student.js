@@ -131,26 +131,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     const prefix = rawSerial.replace(/\d+$/, '') || 'STU';
 
     try {
-      // Create studentId: per-prefix sequence -> AMO001, AMO002, ...
-      const snapshot = await getDocs(query(collection(db, "students")));
-      const idPattern = new RegExp(`^${prefix}(\\d{1,4})$`, 'i');
-      let maxExisting = 0;
-      snapshot.forEach(d => {
-        const m = String(d.data().studentId || '').trim().match(idPattern);
-        if (m) maxExisting = Math.max(maxExisting, parseInt(m[1], 10));
-      });
+      const manualStudentId = (document.getElementById('studentId')?.value || '').trim().toUpperCase();
+      let studentId = manualStudentId;
 
-      // Keep in sync with the shared counter used by bulk upload
-      const counterRef = doc(db, 'counters', 'students');
-      const nextNum = await runTransaction(db, async (tx) => {
-        const counterSnap = await tx.get(counterRef);
-        const counterVal = counterSnap.exists() ? (counterSnap.data()[prefix] || 0) : 0;
-        const next = Math.max(counterVal, maxExisting) + 1;
-        if (counterSnap.exists()) tx.update(counterRef, { [prefix]: next });
-        else tx.set(counterRef, { [prefix]: next });
-        return next;
-      });
-      const studentId = `${prefix}${String(nextNum).padStart(3, '0')}`;
+      if (!studentId) {
+        // Create studentId: per-prefix sequence -> AMO001, AMO002, ...
+        const snapshot = await getDocs(query(collection(db, "students")));
+        const idPattern = new RegExp(`^${prefix}(\\d{1,4})$`, 'i');
+        let maxExisting = 0;
+        snapshot.forEach(d => {
+          const m = String(d.data().studentId || '').trim().match(idPattern);
+          if (m) maxExisting = Math.max(maxExisting, parseInt(m[1], 10));
+        });
+
+        // Keep in sync with the shared counter used by bulk upload
+        const counterRef = doc(db, 'counters', 'students');
+        const nextNum = await runTransaction(db, async (tx) => {
+          const counterSnap = await tx.get(counterRef);
+          const counterVal = counterSnap.exists() ? (counterSnap.data()[prefix] || 0) : 0;
+          const next = Math.max(counterVal, maxExisting) + 1;
+          if (counterSnap.exists()) tx.update(counterRef, { [prefix]: next });
+          else tx.set(counterRef, { [prefix]: next });
+          return next;
+        });
+        studentId = `${prefix}${String(nextNum).padStart(3, '0')}`;
+      }
 
       // Handle file uploads (Placeholder logic to match existing)
       const photoFile = document.getElementById('photo')?.files[0];

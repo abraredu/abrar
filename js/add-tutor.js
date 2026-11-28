@@ -66,22 +66,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
+      const manualTutorId = (document.getElementById('tutorId')?.value || '').trim().toUpperCase();
       const counterRef = doc(db, 'counters', 'tutors');
+
+      let maxExisting = 0;
+      if (!manualTutorId) {
+        const snap = await getDocs(collection(db, 'tutors'));
+        const idPattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
+        snap.forEach(d => {
+          const m = String(d.data().tutorId || '').trim().match(idPattern);
+          if (m) maxExisting = Math.max(maxExisting, parseInt(m[1], 10));
+        });
+      }
       
       const newTutorId = await runTransaction(db, async (transaction) => {
-        const counterDoc = await transaction.get(counterRef);
-        
-        let newCount = 1;
-        if (counterDoc.exists()) {
-          const data = counterDoc.data();
-          newCount = (data[prefix] || 0) + 1;
-          transaction.update(counterRef, { [prefix]: newCount });
-        } else {
-          transaction.set(counterRef, { [prefix]: newCount });
+        let formattedId = manualTutorId;
+        if (!formattedId) {
+          const counterDoc = await transaction.get(counterRef);
+          const counterVal = counterDoc.exists() ? (counterDoc.data()[prefix] || 0) : 0;
+          const newCount = Math.max(counterVal, maxExisting) + 1;
+          if (counterDoc.exists()) {
+            transaction.update(counterRef, { [prefix]: newCount });
+          } else {
+            transaction.set(counterRef, { [prefix]: newCount });
+          }
+          // Format ID, e.g., MO1, AQR2
+          formattedId = `${prefix}${newCount}`;
         }
-
-        // Format ID, e.g., MO1, AQR2
-        const formattedId = `${prefix}${newCount}`;
         
         const tutorRef = doc(collection(db, 'tutors'));
         const tutorData = {

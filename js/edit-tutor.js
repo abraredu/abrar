@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = docSnap.data();
       
       document.getElementById('name').value = data.name || '';
+      if (document.getElementById('tutorId')) document.getElementById('tutorId').value = data.tutorId || '';
       document.getElementById('phone').value = data.phone || '';
       document.getElementById('whatsapp').value = data.whatsapp || '';
       document.getElementById('email').value = data.email || '';
@@ -86,7 +87,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       const tutorRef = doc(db, 'tutors', tutorId);
+      const tutorIdInputVal = (document.getElementById('tutorId')?.value || '').trim().toUpperCase();
       const updatedData = {
+        ...(tutorIdInputVal ? { tutorId: tutorIdInputVal } : {}),
         name: document.getElementById('name').value,
         phone: document.getElementById('phone').value,
         whatsapp: document.getElementById('whatsapp').value,

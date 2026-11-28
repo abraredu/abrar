@@ -416,27 +416,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
               Object.keys(groups).sort().forEach(prefix => {
                 const list = groups[prefix];
-                list.sort((a, b) => {
-                  const nA = extractNum(a.studentId);
-                  const nB = extractNum(b.studentId);
-                  if (nA !== nB) return nA - nB;
+                let maxNum = 0;
+                const missingStudents = [];
+                list.forEach(student => {
+                  const existing = String(student.studentId || '').trim();
+                  if (existing) {
+                    const m = existing.match(/(\d+)$/);
+                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                  } else {
+                    missingStudents.push(student);
+                  }
+                });
+
+                missingStudents.sort((a, b) => {
                   const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
                   const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
                   return tA - tB;
                 });
 
-                list.forEach((student, idx) => {
-                  const newId = `${prefix}${String(idx + 1).padStart(3, '0')}`;
-                  if (student.studentId !== newId) {
-                    updates.push({ docId: student.id, newId, student });
-                  }
+                missingStudents.forEach((student) => {
+                  maxNum++;
+                  const newId = `${prefix}${String(maxNum).padStart(3, '0')}`;
+                  updates.push({ docId: student.id, newId, student });
                 });
-                newCounters[prefix] = list.length;
-                summaryLines.push(`${prefix}: ${list.length} student(s) → ${prefix}001 to ${prefix}${String(list.length).padStart(3, '0')}`);
+                newCounters[prefix] = maxNum;
+                if (missingStudents.length > 0) {
+                  summaryLines.push(`${prefix}: assigned IDs to ${missingStudents.length} student(s)`);
+                }
               });
 
               if (updates.length === 0) {
-                alert('All student IDs are already sequentially numbered from 001!');
+                alert('All students already have IDs. Existing IDs are preserved.');
                 return;
               }
 

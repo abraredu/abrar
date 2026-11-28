@@ -143,6 +143,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Basic Info
       const nameField = document.getElementById('name') || document.getElementById('studentName');
       if (nameField) nameField.value = data.name || '';
+      const studentIdField = document.getElementById('studentId');
+      if (studentIdField) studentIdField.value = data.studentId || data.admNo || '';
       const parentField = document.getElementById('parentName') || document.getElementById('fatherName');
       if (parentField) parentField.value = data.parentName || data.fatherName || '';
       const placeField = document.getElementById('place') || document.getElementById('address');
@@ -225,7 +227,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const leftDateVal = document.getElementById('leftDate')?.value || '';
       const classDateVal = document.getElementById('classStartingDate')?.value || document.getElementById('classStartDate')?.value || '';
 
+      const studentIdVal = (document.getElementById('studentId')?.value || '').trim().toUpperCase();
       const studentData = {
+        ...(studentIdVal ? { studentId: studentIdVal, admNo: studentIdVal } : {}),
         name: studentNameVal,
         parentName: parentNameVal,
         place: placeVal,
