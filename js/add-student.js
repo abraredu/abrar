@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         whatsapp: document.getElementById('whatsapp')?.value.trim() || '',
         place: placeVal,
         address: placeVal,
+        description: document.getElementById('description')?.value.trim() || '',
         dob: document.getElementById('dob')?.value || '',
         gender: document.getElementById('gender')?.value || '',
         email: document.getElementById('email')?.value || '',

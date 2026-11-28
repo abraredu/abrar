@@ -64,6 +64,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('phoneVal').textContent = data.phone || '-';
       document.getElementById('whatsappVal').textContent = data.whatsapp || '-';
       document.getElementById('placeVal').textContent = data.place || '-';
+      const descEl = document.getElementById('descriptionVal');
+      if (descEl) descEl.textContent = data.description || '-';
       
       const courseLabel = data.courseType === 'madrasa_individual' ? 'Madrasa One-to-One' : 
                           data.courseType === 'madrasa_group' ? 'Madrasa Group' : 

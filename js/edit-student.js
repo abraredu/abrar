@@ -147,6 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (parentField) parentField.value = data.parentName || data.fatherName || '';
       const placeField = document.getElementById('place') || document.getElementById('address');
       if (placeField) placeField.value = data.place || data.address || '';
+      if (document.getElementById('description')) document.getElementById('description').value = data.description || '';
       if (document.getElementById('dob')) document.getElementById('dob').value = data.dob || '';
       if (document.getElementById('gender')) document.getElementById('gender').value = data.gender || '';
       if (document.getElementById('phone')) document.getElementById('phone').value = data.phone || '';
@@ -229,6 +230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         parentName: parentNameVal,
         place: placeVal,
         address: placeVal,
+        description: document.getElementById('description')?.value.trim() || '',
         dob: document.getElementById('dob')?.value || '',
         gender: document.getElementById('gender')?.value || '',
         phone: document.getElementById('phone')?.value.trim() || '',
